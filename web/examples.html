@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; media-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#08191f">
+<link rel="icon" href="panorama.ico">
+<title>Япония 360° · Сравнение звука · Panorama360</title>
+<style>/*EXAMPLE_CSS*/</style></head>
+<body>
+<header><a class="brand" href="./#examples">← Panorama<span>360</span></a>
+<nav aria-label="Выберите запись"><a href="#sakai">Сакаи</a><a href="#kiyosumi">Киёсуми-Сиракава</a></nav></header>
+<main>
+<section class="story" aria-labelledby="place">
+<img id="poster" width="1280" height="660" alt="">
+<div><div class="eyebrow">Япония　/　360°　/　AmbiX</div>
+<h1 id="place"></h1>
+<p id="description"></p>
+<div class="movie-links"><button id="watch" type="button" aria-expanded="false" aria-controls="viewer">Показать видео 8K</button><a id="download" download>Скачать MP4</a></div>
+</div></section>
+<div id="viewer" hidden><div><video id="film" playsinline muted preload="none"></video></div></div>
+<div role="status" id="videoStatus"></div>
+<section class="transport" aria-label="Сравнение звука">
+<div class="row heading"><div class="toggle" role="group" aria-label="Звуковая дорожка">
+<button id="zoom" type="button" aria-pressed="false">Zoom</button><button id="mix" type="button" aria-pressed="true">Результат</button></div>
+<span id="trackInfo"></span></div>
+<div class="row">
+<button id="play" type="button">▶ Пуск</button><button id="back" type="button" aria-label="Назад на 5 секунд">−5 с</button><button id="ahead" type="button" aria-label="Вперёд на 5 секунд">+5 с</button>
+<output id="position">00:00.0 / 01:00.0</output>
+<label class="level">Громкость <input id="volume" type="range" min="0" max="1" step=".01" value=".45"></label>
+</div>
+<input id="progress" type="range" min="0" value="0" max="60" step=".001" aria-label="Позиция воспроизведения">
+<div id="marks" aria-hidden="true"></div>
+<div class="row" id="jumps"><span>Подмены</span></div>
+<p class="hint">Нажмите время для старта за 1,3 с до подмены. Переключайте дорожки прямо во время воспроизведения.</p>
+<div role="status" id="status"></div>
+</section>
+<div id="speakers"></div>
+<details><summary>Что слышно на этих дорожках?</summary>
+<p>Zoom — запись с рекордера H3-VR, уже синхронизированная с картинкой и повёрнутая вместе с панорамой. В результате программа ослабляет гул и порывы ветра, а в отмеченных местах подставляет звук Insta360 X5. Оранжевые участки показывают только полную замену. Обе дорожки проходят через один регулятор громкости.</p>
+<p>В наушниках выберите бинауральный режим и попробуйте повернуться к источнику звука. Для 5.1 браузер должен видеть шесть выходных каналов.</p>
+<p>Плеер подгружает два четырёхканальных WAV частями, до 92 МБ за минуту. Для просмотра видео нужен декодер HEVC 8K и быстрое соединение. В скачанном MP4 уже есть готовая дорожка AmbiX.</p></details>
+</main>
+<footer><span>Лица прохожих вблизи размыты. Записи не входят в лицензию MIT.</span><a href="AmbiX.html">Открыть свой файл ↗</a></footer>
+<noscript>Для сравнения записей включите JavaScript.</noscript>
+<!--AUDIO_PLAYER-->
+<script>/*EXAMPLE_JS*/</script></body></html>

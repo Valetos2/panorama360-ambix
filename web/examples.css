@@ -1,0 +1,74 @@
+:root{color-scheme:dark;--card:#16373e;--ink:#e7f7f3;--border:#34575d;--teal:#91edcc;--sub:#afc8cd;--light:#22464e;--orange:#ffb675}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:auto;max-width:1080px;padding:0 22px 40px;background:#08191f;color:var(--ink);font:16px/1.48 "Segoe UI Variable Text","Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+a{color:var(--teal);text-decoration:none;text-underline-offset:4px}
+a:hover{text-decoration:underline}
+button{color:var(--ink);background:#193840;border:1px solid var(--border);padding:10px 14px;border-radius:9px;font:600 14px/1.35 "Segoe UI",sans-serif;cursor:pointer}
+button:hover:enabled{filter:brightness(1.15)}
+input,button{accent-color:var(--teal)}
+:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+header,nav,footer,.row,.level,.movie-links,.toggle{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer,.heading{justify-content:space-between}
+header{padding:21px 0;border-bottom:1px solid #264048}
+.brand{font-size:20px;letter-spacing:-.7px;color:var(--ink);font-weight:650}
+.brand span{color:var(--teal);font-weight:440}
+nav{gap:20px;font-size:15px}
+nav a{color:var(--sub)}
+nav [aria-current]{color:var(--teal);text-decoration:underline;text-underline-offset:6px}
+.story{display:grid;grid-template-columns:34% 1fr;gap:clamp(20px,3vw,34px);align-items:center;margin:26px 0}
+.story img{display:block;width:100%;height:auto;border-radius:13px;background:#16373e}
+.eyebrow{font:13px Consolas,monospace;letter-spacing:.065em;text-transform:uppercase;color:var(--teal)}
+h1{font-size:clamp(25px,3.55vw,38px);font-weight:620;letter-spacing:-.04em;margin:6px 0 9px;line-height:1.13}
+p{margin:0 0 16px;color:var(--sub)}
+.movie-links{gap:12px 20px;font-size:14px}
+#watch{background:transparent;border-color:#56747a}
+#viewer{margin:18px auto 10px;max-width:910px}
+#videoStatus,#status{color:var(--orange);font-size:14px}
+#status:not(:empty){margin-top:8px}
+.transport{padding:18px 22px 15px;background:#10292f;border-radius:16px;border:1px solid #2e5057;margin:15px 0 19px}
+.toggle{gap:2px;background:#081b22;padding:4px;border-radius:12px}
+.toggle button{background:transparent;border-color:transparent;padding:7px 15px}
+.toggle button[aria-pressed=true]{background:var(--teal);color:#082923}
+.heading{margin-bottom:16px}
+#trackInfo,.level,.hint,footer{font-size:14px;color:var(--sub)}
+#play{min-width:110px;background:#88ebc7;color:#092923;border-color:transparent}
+#position{font:600 16px Consolas,monospace}
+.level{margin-left:auto;gap:7px}
+#volume{width:100px}
+#progress{width:100%;margin:16px 0 0;cursor:pointer;display:block}
+#marks{position:relative;margin:4px 8px 14px;height:5px;border-radius:4px;background:#29474d}
+#marks i{position:absolute;height:100%;min-width:2px;background:var(--orange);border-radius:3px}
+#jumps{gap:6px;color:var(--orange);font-size:14px}
+#jumps span{margin-right:5px}
+#jumps button{padding:6px 11px;background:transparent;font:14px Consolas,monospace;color:#ffd2a9;border-color:#765d4c}
+#jumps button.active,#jumps button:hover{background:#ffbb7d;color:#292016;border-color:transparent}
+.hint{margin:9px 0 0;font-size:13px}
+details{margin-top:18px;color:var(--sub);font-size:15px}
+summary{cursor:pointer;color:var(--teal)}
+details p{margin:12px 0}
+footer{padding-top:18px;border-top:1px solid #264048;margin-top:24px;font-size:13px}
+@media(min-width:950px){body #afPanel #afGlobe{height:352px}}
+@media(max-width:740px){
+ .story{grid-template-columns:1fr;margin:18px 0}
+ .story img{display:none}
+ .level{margin-left:0}
+ .transport{padding:14px}
+ .row{gap:8px}
+ #trackInfo{font-size:13px}
+ #position{font-size:14px}
+}
+@media(max-width:500px){
+ body{padding:0 14px 28px;font-size:15px}
+ header{gap:10px;padding:14px 0}
+ nav{width:100%;font-size:14px}
+ .eyebrow{font-size:11px}
+ .movie-links{gap:10px}
+ .movie-links a{font-size:13px}
+ #play{min-width:90px}
+ #position{width:100%;margin:4px 0}
+ .transport button{padding:8px 10px}
+ #jumps span{width:100%}
+ #jumps button{padding:6px}
+ .level{font-size:13px}
+}

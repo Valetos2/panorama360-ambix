@@ -34,6 +34,10 @@ def field():
     player=read('player.html').replace('<!--AUDIO_PLAYER-->',inline([]))
     write(out/'AmbiX.html',player)
     write(site/'AmbiX.html',player)
+    # Keep network playback separate from the offline player and the ZIP.
+    examples=read('web/examples.html').replace('<!--AUDIO_PLAYER-->',inline([]))
+    examples=examples.replace('/*EXAMPLE_CSS*/',read('web/examples.css'))
+    write(site/'examples.html',examples.replace('/*EXAMPLE_JS*/',read('web/examples.js')))
 
 def desktop(gpu):
     dotnet=Path(os.environ['WINDIR'])/'Microsoft.NET'/'Framework64'/'v4.0.30319'
