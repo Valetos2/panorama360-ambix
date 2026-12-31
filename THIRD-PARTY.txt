@@ -1,0 +1,45 @@
+Panorama360 1.2.1
+
+Original Panorama360 code, documentation and artwork
+Copyright (c) 2026 Valetos2. MIT. See LICENSE (LICENSE.txt on the website).
+https://github.com/Valetos2/panorama360-ambix
+
+Included in the player and reports
+
+Omnitone 2.0.0, Copyright 2016, 2017 Google Inc. All Rights Reserved.
+Apache License 2.0. See LICENSE-Omnitone.txt and the license inside the HTML.
+https://github.com/GoogleChrome/omnitone
+The first-order SADIE impulse responses from OmnitoneFOAHrirBase64 were
+converted from two WAVs to four arrays of PCM16 coefficients at 48 kHz.
+The right ear uses reversed Y polarity. See player/omnitone-foa.js.
+This material retains its own terms.
+
+Downloaded separately by Setup.exe
+
+The Windows archive contains no Python runtime, wheels, FFmpeg or vendor SDK.
+The embedded list of HTTPS URLs and SHA-256 digests is also in dependencies.txt.
+You can put the original archives in downloads before starting Setup.exe.
+The installer preserves the licenses in the installed packages and the archives.
+Use of third-party packages is governed by their own licenses and notices.
+
+Python 3.14.7, PSF license and included notices, engine/LICENSE.txt
+https://www.python.org/downloads/release/python-3147/
+NumPy 2.3.5 and SciPy 1.18.1, BSD and third-party notices
+https://pypi.org/project/numpy/2.3.5/
+https://pypi.org/project/scipy/1.18.1/
+python-soxr 1.2.0, LGPL-2.1-or-later
+https://pypi.org/project/soxr/1.2.0/
+Optional NVIDIA PyNvVideoCodec 3.0.0 and associated third-party libraries
+https://pypi.org/project/pynvvideocodec/3.0.0/
+For Python packages see engine/packages/*.dist-info, including METADATA,
+LICENSE files, notices and licenses of bundled runtime libraries.
+FFmpeg and ffprobe 9.0.2, Gyan essentials build, separate programs
+https://www.gyan.dev/ffmpeg/builds/
+https://ffmpeg.org/legal.html
+See engine/FFmpeg-license.txt and the original archive.
+
+Panorama360 is an independent project. All product names belong to their
+respective owners. Insta360 Studio and Insta360 SDK are not distributed or
+installed here. Studio is a separate tool for producing the stitched input.
+https://www.insta360.com/download/insta360-studio
+https://www.insta360.com/support/supportcourse?post_id=20734

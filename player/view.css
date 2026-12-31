@@ -1,0 +1,51 @@
+/* Shared viewport, standalone player and both local atlases. */
+.pv,.pv *{box-sizing:border-box}
+.pv{--pv-ink:#e7f6f7;--pv-edge:#375054;--pv-accent:#98ebcf;background:#112629;color:var(--pv-ink);border-radius:12px;width:100%;min-width:0;align-self:center;overflow:hidden;font:12px/1.35 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums;container-type:inline-size}
+.deck>.pv{border-radius:0;background:#142324}
+.pv [hidden],.pv[hidden],.pv-unavailable .pv-controls,.pv:not(.pv-wide) .pv-pose,.pv:not(.pv-wide) .pv-angle,
+.pv-wide :is(#screenLabel,.direction,.compass,#target),.pv:not(.pv-wide) .pv-lens{display:none!important}
+.pv .pv-screen{position:relative;overflow:hidden;width:100%;background:#081313;aspect-ratio:2/1;min-height:0;max-height:none;isolation:isolate;border-radius:0}
+.pv #screen.pv-screen{min-height:0;max-height:none;border-radius:0}
+.pv-wide :is(#screen,#image,.pv-screen){aspect-ratio:16/9!important;cursor:grab;touch-action:none;user-select:none;outline-offset:-3px}
+.pv-wide .pv-screen:active{cursor:grabbing}
+.pv .pv-screen :is(video,canvas.pv-lens){display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.pv .pv-screen canvas.pv-lens{z-index:1}
+.pv .pv-screen #loading{z-index:2}
+.pv .pv-controls,.pv .pv-pose,.pv .pv-angle,.pv .pv-tabs,.pv-transport,.pv .pv-pose label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pv .pv-controls,.pv .pv-pose,.pv .pv-transport{padding:9px 11px}
+.pv .pv-tabs{gap:0;flex-wrap:nowrap;border:1px solid var(--pv-edge);border-radius:7px;overflow:hidden}
+.pv .pv-controls button,.pv .pv-transport button{display:inline-flex;align-items:center;justify-content:center;min-height:30px;border-radius:6px;border:1px solid var(--pv-edge);background:#193337;color:var(--pv-ink);cursor:pointer;padding:4px 10px;font:600 12px/1.4 "Segoe UI",sans-serif;white-space:nowrap;min-width:34px}
+.pv .pv-controls .pv-tabs button{border:0;border-radius:0;min-height:28px;min-width:44px}
+.pv .pv-controls button:hover,.pv .pv-transport button:hover{background:#2b5052}
+.pv .pv-controls [aria-pressed=true]{background:var(--pv-accent)!important;color:#0c3534!important}
+.pv .pv-controls button:focus-visible,.pv input:focus-visible,.pv .pv-transport button:focus-visible{outline:2px solid #ffc184;outline-offset:-2px}
+.pv .pv-controls .pv-full{padding:4px 7px}
+.pv .pv-controls .pv-home{margin-left:auto}
+.pv .pv-angle{flex:1;min-width:110px;max-width:330px;flex-wrap:nowrap;margin:0 6px}
+.pv input[type=range]{accent-color:var(--pv-accent);margin:0;min-width:33px;width:auto;cursor:pointer;flex:1;height:16px;padding:0;background:transparent}
+.pv .pv-angle b{min-width:28px;font-weight:600;color:var(--pv-accent);text-align:right}
+.pv .pv-pose{color:#c3d6d7;padding-top:0;gap:7px 14px}
+.pv .pv-pose label{gap:4px;flex-wrap:nowrap;margin:0;font:inherit;color:inherit}
+.pv .pv-pose input{width:63px;height:26px;padding:2px 3px 2px 6px;background:#0d2024;border:1px solid var(--pv-edge);border-radius:5px;color:var(--pv-ink);font:inherit;color-scheme:dark;font-variant-numeric:tabular-nums}
+.pv .pv-pose span{font-size:11.5px;color:#aac6c7;margin-left:auto}
+.pv .pv-status{padding:0 12px 10px;color:#ffc98a}
+.pv .pv-transport{display:none}
+.pv:is(:fullscreen,.pv-expanded){position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#03090b;border-radius:0;z-index:10000;width:100vw;height:100dvh;overflow:auto;container-type:normal}
+.pv:is(:fullscreen,.pv-expanded) .pv-screen{flex:none;width:min(100vw,calc((100dvh - 148px)*2))!important}
+.pv.pv-wide:is(:fullscreen,.pv-expanded) .pv-screen{width:min(100vw,calc((100dvh - 148px)*16/9))!important}
+.pv:is(:fullscreen,.pv-expanded) :is(.pv-controls,.pv-transport,.pv-pose){width:min(100vw,840px);display:flex;justify-content:center;flex:none}
+.pv:is(:fullscreen,.pv-expanded) .pv-controls .pv-home{margin-left:0}
+@container(max-width:500px){
+ .pv .pv-pose span{display:none}
+ .pv .pv-controls,.pv .pv-pose{padding-inline:8px;gap:6px}
+ .pv .pv-angle{margin:0}
+ .pv .pv-controls button{padding-inline:7px}
+}
+@container(max-width:353px){
+ .pv .pv-angle{order:5;min-width:100%}
+}
+@media(max-height:500px){
+ .pv:is(:fullscreen,.pv-expanded) .pv-pose{display:none}
+ .pv:is(:fullscreen,.pv-expanded) .pv-screen{width:min(100vw,calc((100dvh - 98px)*2))!important}
+ .pv.pv-wide:is(:fullscreen,.pv-expanded) .pv-screen{width:min(100vw,calc((100dvh - 98px)*16/9))!important}
+}

@@ -1,0 +1,7 @@
+# role sha256 url
+python d297e5ff019966817ad8502465176139f2d3d840fa4ed84b13bed399a6ab1f15 https://www.python.org/ftp/python/3.14.7/python-3.14.7-embed-amd64.zip
+numpy e6a0bc88393d65807d751a614207b7129a310ca4fe76a74e5c7da5fa5671417e https://files.pythonhosted.org/packages/a3/2e/235b4d96619931192c91660805e5e49242389742a7a82c27665021db690c/numpy-2.3.5-cp314-cp314-win_amd64.whl
+scipy 78a0d7c918e74a232394117160e7e3db503377572a45bcef8826e4ab8a35feba https://files.pythonhosted.org/packages/52/94/d73da0d28f16c45bb9b0a5691b91610b0275c5ef0eb5e43c87cf2dc1bf31/scipy-1.18.1-cp314-cp314-win_amd64.whl
+soxr a1e43e0fef9b87e58eddf4b760b0b3d5c23a58e29bf2a16b72f6b0b8880ec02c https://files.pythonhosted.org/packages/6a/3c/e8860e8079f89ca2b73a89b769bc5b495163ce1a0e3e607a184f1b4c55eb/soxr-1.2.0-cp312-abi3-win_amd64.whl
+ffmpeg 60f467265b1e312373dbcd92200c2618a74850f98d3d078e94296bb3fa2047ba https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.0.2-essentials_build.zip
+nvidia 833e6195e8fd1fe046e1857bd01f3017ec72c2e8a1c5cd092e7beeff530b89b3 https://files.pythonhosted.org/packages/7b/76/bb0db2223a180bcdc9d3672e745769c45ce204dab5252a63f4067ecb4252/pynvvideocodec-3.0.0-cp314-cp314-win_amd64.whl

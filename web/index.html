@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panorama360 — видео 360° и пространственный звук AmbiX</title>
+<meta name="description" content="Откройте панораму или WAV прямо в браузере. Синхронизируйте звук рекордера с видео, проверьте повороты и подготовьте 8K MP4 в приложении для Windows.">
+<meta name="theme-color" content="#08191f">
+<meta property="og:title" content="Panorama360 · Видео 360° со звуком AmbiX">
+<meta property="og:description" content="HTML-плеер и открытый инструмент для синхронизации, обработки и экспорта сферического видео.">
+<link rel="icon" href="panorama.ico">
+<link rel="canonical" href="https://valet2.com/panorama/">
+<style>/*STYLE*/</style>
+</head>
+<body id="top">
+<svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+<symbol id="orbit" viewBox="0 0 46 46"><g fill="none" stroke="currentColor" stroke-width="1.8">
+<circle cx="23" cy="23" r="16.5"/><ellipse cx="23" cy="23" rx="8" ry="16.5"/>
+<ellipse cx="23" cy="23" rx="22" ry="6.8" transform="rotate(-18 23 23)"/></g><circle cx="35" cy="11.5" r="4" fill="#ffb675" stroke="#08191f" stroke-width="1.5"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" stroke="currentColor" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M5.5 4c0-1 .9-1.6 1.8-1.1L21 11c.8.5.8 1.5 0 2L7.3 21.1c-.9.5-1.8-.1-1.8-1.1Z" fill="currentColor"/></symbol>
+</svg>
+<header><nav class="wrap" aria-label="Навигация">
+<a class="brand" href="#top"><svg aria-hidden="true"><use href="#orbit"/></svg>Panorama<span>360</span></a>
+<div class="links"><a href="#player">Плеер</a><a href="#windows">Для Windows</a><a href="guide.html"><span class="long">Руководство</span><span class="short">Справка</span></a><a href="https://github.com/Valetos2/panorama360-ambix" class="external">GitHub <svg aria-hidden="true"><use href="#arrow"/></svg></a></div>
+</nav></header>
+<main>
+<section class="hero wrap" aria-labelledby="heading">
+<div class="intro">
+<div class="kicker"><i></i>Пространственное аудио</div>
+<h1 id="heading">Видео 360°<br>со звуком <em>AmbiX</em></h1>
+<p>Совместите панораму с записью рекордера. Поверните кадр и послушайте, как меняется направление звука.</p>
+<div class="actions">
+<a href="AmbiX.html" class="btn main"><svg aria-hidden="true"><use href="#play"/></svg>Открыть плеер</a>
+<a href="#windows" class="btn"><svg aria-hidden="true"><use href="#download"/></svg>Для Windows</a>
+</div>
+<div class="small local"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v4"/></svg>Видео и звук остаются на вашем устройстве</div>
+</div>
+<figure id="field">
+<canvas id="globe" width="600" height="510" tabindex="0" role="img" aria-label="Иллюстрация направлений звука. Поворачивайте мышью или стрелками. Home возвращает исходный вид."></canvas>
+<figcaption><span>Звуковое поле</span> <span class="dot">·</span> Потяните сферу</figcaption>
+</figure>
+</section>
+<section class="band" id="player"><div class="wrap pair">
+<div>
+<div class="kicker">01　/　В браузере</div>
+<h2>Послушайте<br>пространство</h2>
+<p>Откройте видео, четырёхканальный WAV или оба файла сразу. Для пары звук уже должен совпадать с картинкой.</p>
+<p class="textlinks"><a href="AmbiX.html">Плеер 360° ↗</a><a href="AmbiX.html" download="AmbiX.html">Скачать HTML ↓</a></p>
+</div>
+<div class="test">
+<div class="testtop"><span class="kicker">Тест направления</span><span class="mono">00:10</span></div>
+<div class="signal" aria-hidden="true"></div>
+<p>Нет записи под рукой? Наденьте наушники, выберите «Бинауральный» и нажмите «Пуск». Пять коротких шумов прозвучат спереди, слева, сзади, справа и сверху.</p>
+<a class="btn compact" href="AmbiX.html#test"><svg aria-hidden="true"><use href="#play"/></svg>Открыть тест</a>
+</div></div>
+<div class="wrap modes">
+<div><h3>Ракурс 16:9</h3><p>Тяните кадр, меняйте угол обзора колесом. Двойной щелчок вернёт исходный вид. Кнопка 2:1 покажет всю панораму.</p></div>
+<div><h3>Стерео, наушники и 5.1</h3><p>Выберите стерео для пары колонок или бинауральный режим для наушников. Для 5.1 браузер должен видеть шесть выходов.</p></div>
+<div><h3>Направление и уровень</h3><p>Длина игл показывает относительную силу звука. Для стерео и наушников можно сузить область прослушивания и ослабить звук за её пределами.</p></div>
+</div></section>
+<section class="wrap" id="windows">
+<div class="pair">
+<div><div class="kicker">02　/　На компьютере</div><h2>От съёмки<br>до готовой сферы</h2>
+<p>Panorama360 находит парную запись по звуку, компенсирует расхождение часов и поворачивает звуковое поле вместе с изображением.</p>
+<a class="btn main" href="@@ZIP@@" download><svg aria-hidden="true"><use href="#download"/></svg>Скачать для Windows x64</a>
+<div class="small version">v@@VERSION@@　·　ZIP, @@SIZE@@ КБ　·　<a href="SHA256SUMS.txt">SHA-256</a></div>
+</div>
+<div class="install"><h3>Первая установка</h3>
+<ol><li>Распакуйте архив в новую папку. Нужна Windows 10 или 11 x64 с .NET Framework 4.8.</li>
+<li>Запустите <code>Setup.exe</code>. Выберите процессор или вариант с NVIDIA. Компоненты загрузятся в папку программы. Понадобится до 188 МБ трафика.</li>
+<li>Откройте <code>Panorama360.exe</code>. Дальнейшая обработка работает без сети. Сборка не подписана цифровым сертификатом.</li></ol>
+<details><summary>Проверка загрузки и установка без сети</summary>
+<p>Сравните SHA-256 архива со значением ниже. В PowerShell используйте <code>Get-FileHash .\@@ZIP@@</code>.</p>
+<code class="hash">@@HASH@@</code>
+<p>На компьютере с интернетом скачайте файлы по ссылкам из <code>dependencies.txt</code>. Сохраните их имена и поместите в <code>downloads</code> рядом с <code>Setup.exe</code>. Установщик сверит их хеши. Для процессора пакет NVIDIA необязателен.</p></details>
+</div></div>
+<div class="steps">
+<h2>Первая обработка</h2>
+<ol>
+<li><h3>Сшейте панораму</h3><p>В Insta360 Studio экспортируйте сферу 2:1 со звуком AmbiX. Сохраните исходники INSV для вычисления ориентации.</p></li>
+<li><h3>Подключите рекордер</h3><p>Укажите MP4, INSV, папку WAV и место для результата. Если WAV нет, оставьте поле пустым. Для переноса ракурсов добавьте проект Studio.</p></li>
+<li><h3>Сделайте пробу</h3><p>Нажмите «Проверить», затем «Проба на 12 с». В HTML-отчёте сравните камеру, рекордер и результат на одном участке.</p></li>
+<li><h3>Экспортируйте</h3><p>«Полный экспорт» сохранит сферический MP4 до 8K, мастер AmbiX.wav и отчёт. Все ролики соберутся в локальном Atlas360.html.</p></li>
+</ol>
+<a href="guide.html" class="textlink">Полное руководство по настройке и экспорту ↗</a>
+</div></section>
+<section class="band" id="help"><div class="wrap pair">
+<div><div class="kicker">03　/　Справка</div><h2>Перед началом</h2>
+<p>Программа проверена на связке X5 и Zoom H3-VR. Для другой техники проверьте формат и сделайте короткую пробу.</p></div>
+<div class="faq">
+<details open><summary>Какие файлы подходят?</summary>
+<p>Для экспорта нужен моноскопический MP4 2:1 из Studio с метаданными сферы и SA3D, HEVC hvc1, 8 бит, 4:2:0, BT.709, постоянной частотой 10–60 кадров/с и пространственной дорожкой 48 кГц.</p>
+<p>Запись рекордера должна быть в AmbiX первого порядка, четыре канала W, Y, Z, X (ACN/SN3D), 48 кГц. A-Format и FuMa сначала преобразуйте в AmbiX.</p></details>
+<details><summary>Что делать, если браузер не открыл видео?</summary><p>Попробуйте актуальный Chrome или Edge. Воспроизведение HEVC и 8K зависит от системы и видеокарты. Для просмотра подойдёт облегчённая копия H.264 с развёрткой 2:1 и отдельный синхронный WAV. Звук из MP4 без поддерживаемой метки SA3D воспроизводится как обычная дорожка.</p></details>
+<details><summary>Что происходит с ветром и гулом?</summary><p>Программа сравнивает записи, ослабляет проблемные частоты и при необходимости подмешивает низ или весь сигнал камеры. Если ветер сильнее слышен на камере, попробуйте «Только фильтр». На участках без пары звучит камера. Решения можно проверить в отчёте.</p></details>
+<details><summary>Как обрабатываются повороты и шов?</summary><p>Ключи направления и наклона из проекта Studio поворачивают сферу вместе со звуком. Масштаб плоского кадра не переносится. Коррекция сглаживает перепад яркости на краях развёртки в пределах 16 пикселей с каждой стороны. Геометрию стыка двух объективов выбирайте в Studio.</p></details>
+<details><summary>Сколько нужно места на диске?</summary><p>При 120 Мбит/с заложите около 200 ГБ на час материала с учётом временных файлов. При экспорте видео снова кодируется в HEVC. Ускорение NVIDIA доступно для совместимых видеокарт и исходников. На процессоре 8K может занять много времени.</p></details>
+<details><summary>Нужен ли SDK? Что можно распространять?</summary><p>Этот инструмент работает с уже сшитым видео. Insta360 Studio устанавливается отдельно. SDK не требуется и в проект не входит. На собственный код распространяется <a href="LICENSE.txt">лицензия MIT</a>. Для <a href="THIRD-PARTY.txt">сторонних компонентов</a> действуют их условия.</p></details>
+<details><summary>Что останется на компьютере?</summary><p>Плеер читает файлы с диска. Обработка и индексирование тоже выполняются локально. В отчётах, логах и проектах сохраняются пути к файлам. Для публикации видео достаточно Panorama.mp4.</p></details>
+</div></div></section>
+</main>
+<footer class="wrap"><a href="#top" class="brand"><svg aria-hidden="true"><use href="#orbit"/></svg>Panorama<span>360</span></a>
+<div><a href="https://github.com/Valetos2/panorama360-ambix">Исходный код ↗</a><a href="LICENSE.txt">MIT</a><a href="THIRD-PARTY.txt">Компоненты</a><a href="LICENSE-Omnitone.txt">Omnitone</a></div>
+<span>© 2026 Valetos2</span></footer>
+<script>/*GLOBE*/</script>
+</body></html>

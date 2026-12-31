@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; media-src blob: data:; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>Panorama360 · Плеер 360° и AmbiX</title>
+<style>
+.aux{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.aux a,#demo{color:#98e9cf;text-decoration:underline;text-underline-offset:4px;font:inherit;font-size:14px}
+#demo{padding:0;border:0;background:transparent}
+:root{color-scheme:dark;--card:#16373e;--ink:#dcf4ef;--border:#34575d;--teal:#96e7cd;--sub:#a6c1c6;--light:#22464e}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1080px;background:#08171d;color:var(--ink);font:15px/1.5 "Segoe UI",sans-serif;padding:clamp(14px,4vw,48px) 18px;font-variant-numeric:tabular-nums}
+header,.controls,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-size:12px;color:#75d8ba;letter-spacing:1.75px;font-weight:650}
+h1{font-size:clamp(25px,4vw,36px);letter-spacing:-.8px;font-weight:620;line-height:1.16;margin:9px 0}
+p,small,footer{color:#afc7cc}p{margin:7px 0 15px}
+button,.file{background:#1b3d47;color:#d4ede9;padding:8px 13px;border:1px solid #335259;border-radius:8px;font:600 14px/1.3 "Segoe UI",sans-serif;cursor:pointer}
+.file,#play{background:#85ebc6;color:#0a312f;border-color:#85ebc6}
+.file{padding:12px 18px;position:relative;overflow:hidden}
+#pick,#movieBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#movieBar[hidden],#closeWav[hidden]{display:none}
+#movieBar{justify-content:space-between;margin:9px 0 0;color:#b1cccf;font-size:13px;overflow-wrap:anywhere}
+#movieBar button,#closeWav{font-size:12px;padding:5px 8px}
+#closeWav{margin:4px 0 0}
+.secondary{background:#1b3d47;color:#d4ede9;border:1px solid #335259}
+#viewer{max-width:910px;margin:0 auto}
+.file input{opacity:0;position:absolute;height:100%;width:100%;top:0;left:0;cursor:pointer}
+button:hover:enabled,.file:hover{filter:brightness(1.11)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible,.file:focus-within{outline:2px solid #ffbc76;outline-offset:3px}
+#track{padding:15px 18px;border:1px dashed #41616a;border-radius:13px;margin:12px 0 18px;color:#cae7e8}
+#name{font-weight:600;overflow-wrap:anywhere}
+#msg{display:block;color:#ffbe84}#track.hover{border-color:var(--teal);background:#123a3c}
+.controls{margin-top:12px;justify-content:flex-start;gap:8px}
+#play{min-width:97px}#position{margin-inline-start:auto;font:600 16px Consolas,monospace}
+#progress{width:100%;margin:12px 0 0;accent-color:#7be3c2;cursor:pointer}
+#speakers{margin-bottom:13px}
+footer{margin-top:15px;font-size:13px}#volume{width:100px;accent-color:#7be3c2;vertical-align:middle}
+@media(min-width:950px){body #afPanel #afGlobe{height:352px}}
+@media(max-width:500px){#track{padding:12px}.controls button{padding:7px 10px}#position{width:100%;text-align:right}}
+</style></head>
+<body>
+<div class="aux"><a href="https://valet2.com/panorama/" target="_blank" rel="noopener noreferrer">Panorama360 ↗</a><a id="manual" href="https://valet2.com/panorama/guide.html" target="_blank" rel="noopener noreferrer">Руководство ↗</a><button type="button" id="demo">Нет файла? Попробовать тест направления</button></div>
+<header><div><div class="brand">PANORAMA 360°　/　AMBIX</div><h1>Плеер 360°</h1></div>
+<div id="pick"><label class="file">Открыть видео<input id="movieFile" type="file" accept=".mp4,.mov,.webm,video/mp4,video/webm" aria-label="Открыть панораму 360°"></label>
+<label class="file secondary">Открыть WAV<input id="wav" type="file" accept=".wav,.bwf,.rf64,audio/wav" aria-label="Открыть четырёхканальный WAV"></label></div></header>
+<p>Выберите панораму 2:1, WAV AmbiX или перетащите оба файла сразу. Для пары используйте синхронизированный мастер.</p>
+<div id="viewer"><div><video id="film" playsinline preload="auto"></video></div>
+<div id="movieBar" hidden><span id="movieInfo"></span><button id="closeMovie">Закрыть видео</button></div></div>
+<div id="track"><div id="name">Перетащите видео или WAV сюда</div>
+<small id="meta">4 канала · W, Y, Z, X · ACN/SN3D</small><span role="alert" id="msg"></span>
+<button id="closeWav" hidden>Отключить WAV</button>
+<div class="controls"><button id="play" disabled>▶ Пуск</button><button id="back" disabled>−5 с</button><button id="ahead" disabled>+5 с</button>
+<output id="position">00:00.0 / 00:00.0</output></div>
+<input type="range" id="progress" min="0" max="1" value="0" step="0.001" aria-label="Позиция воспроизведения" disabled></div>
+<div id="speakers"></div>
+<footer><span>Файл читается с диска частями. Изменения действуют только при прослушивании.</span><label>Громкость <input id="volume" type="range" min="0" max="1" step=".01" value=".8"></label></footer>
+<!--AUDIO_PLAYER-->
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+if(location.protocol==='https:' && location.hostname==='valet2.com')$('manual').href='guide.html';
+const film=$('film');
+let source=null,position=0,playing=false,zero=null,ticket=0,loadTicket=0;
+let movie=null,wav=null,url=null,videoTicket=0,mediaSource=null;
+const nodes=new Map(),pending=new Set(),step=6;
+const speakers=new AtlasOutput({host:$('speakers'),pause,previewStereo:true,level:()=>+$('volume').value,change:()=>{
+ const again=playing;
+ if(again)pause();
+ if(movie)routeMovie();
+ if(again)play();
+}});
+function aim(u,v){speakers.set(u,v,+$('volume').value)}
+aim(0,0);
+const field=new AtlasField(speakers,{row:$('speakers'),aim,playing:()=>playing&&(source===movie||zero!==null),always:true});
+const viewport=new PanoView({video:film,screen:film.parentElement,output:speakers,aim,toggle:()=>$('play').click(),
+ seek:t=>seek(t),state:()=>[seconds(),source?.duration||0,playing],wide:true});
+viewport.box.hidden=true;
+$('volume').oninput=()=>{aim(...speakers.orientation);if(movie&&!movie.spatial)film.volume=+$('volume').value};
+async function parse(file){
+ const view=async(offset,size)=>new DataView(await file.slice(offset,offset+size).arrayBuffer());
+ const tag=(v,k)=>String.fromCharCode(v.getUint8(k),v.getUint8(k+1),v.getUint8(k+2),v.getUint8(k+3));
+ const header=await view(0,12);
+ if(header.byteLength<12||!['RIFF','RF64','BW64'].includes(tag(header,0))||tag(header,8)!=='WAVE')throw Error('Выберите WAV в формате RIFF, RF64 или BW64.');
+ let offset=12,format,bits,rate,align,size64,channels;
+ for(let j=0;j<4096&&offset+8<=file.size;j++){
+  const chunk=await view(offset,48),id=tag(chunk,0);
+  let length=chunk.getUint32(4,true);
+  offset+=8;
+  if(id==='ds64'&&length>=28)size64=Number(chunk.getBigUint64(16,true));
+  if(id==='fmt '&&length>=16){
+   format=chunk.getUint16(8,true);channels=chunk.getUint16(10,true);
+   rate=chunk.getUint32(12,true);align=chunk.getUint16(20,true);bits=chunk.getUint16(22,true);
+   if(format===65534&&length>=40)format=chunk.getUint16(32,true);
+  }
+  if(id==='data'){
+   if(length===0xffffffff)length=size64;
+   if(channels!==4)throw Error('Нужны четыре канала AmbiX в порядке W, Y, Z, X.');
+   if(!((format===1&&[16,24,32].includes(bits))||(format===3&&bits===32))||align!==bits/2||rate<8000||rate>192000)throw Error('Поддерживаются PCM 16, 24, 32 бит и Float32 от 8 до 192 кГц.');
+   if(!(length>0)||offset+length>file.size||length%align)throw Error('Проверьте длину данных в WAV.');
+   return {file,rate,bits,format,align,offset,duration:length/align/rate};
+  }
+  offset+=length+(length&1);
+ }
+ throw Error('Не найдены аудиоданные WAV.');
+}
+async function readChunk(s,j,ac){
+ const start=s.offset+j*step*s.rate*s.align;
+ const end=s.offset+Math.round(s.duration*s.rate)*s.align;
+ const data=new DataView(await s.file.slice(start,Math.min(end,start+step*s.rate*s.align)).arrayBuffer());
+ const n=data.byteLength/s.align;
+ if(!n||n!==Math.floor(n))throw Error('Не удалось прочитать фрагмент WAV.');
+ const buffer=ac.createBuffer(4,n,s.rate);
+ const read=s.format===3?i=>data.getFloat32(i,true):
+  s.bits===32?i=>data.getInt32(i,true)/2147483648:
+  s.bits===24?i=>((data.getInt16(i+1,true)<<8)|data.getUint8(i))/8388608:i=>data.getInt16(i,true)/32768;
+ for(let c=0;c<4;c++){
+  const q=buffer.getChannelData(c);
+  for(let k=0,i=c*s.bits/8;k<n;k++,i+=s.align){
+   const x=read(i);q[k]=Number.isFinite(x)?x:0;
+  }
+ }
+ return buffer;
+}
+function seconds(){
+ if(movie&&source===movie)return film.currentTime||0;
+ return zero===null?position:Math.min(source.duration,Math.max(position,speakers.ac.currentTime-zero));
+}
+function time(t){
+ const z=n=>String(n).padStart(2,'0'),v=Math.floor(10*t+.00001);
+ return (v>=36000?Math.floor(v/36000)+':':'')+z(Math.floor(v/600)%60)+':'+z(Math.floor(v/10)%60)+'.'+v%10;
+}
+function draw(){
+ const t=seconds();
+ $('progress').value=t;
+ $('position').textContent=time(t)+' / '+time(source?.duration||0);
+ $('play').textContent=playing?'Ⅱ Пауза':'▶ Пуск';
+}
+function pause(){
+ position=seconds();ticket++;playing=false;zero=null;
+ film.pause();
+ for(const node of nodes.values()){node.onended=null;try{node.stop()}catch{}node.disconnect()}
+ nodes.clear();pending.clear();draw();
+}
+function fail(err){pause();$('msg').textContent=err.message||'Ошибка чтения WAV.'}
+async function schedule(j){
+ const s=source,active=ticket,ac=speakers.ac;
+ if(!playing||j*step>=s.duration||pending.has(j)||nodes.has(j))return;
+ pending.add(j);
+ try{
+  const b=await readChunk(s,j,ac);
+  if(active!==ticket)return;
+  if(zero===null&&movie&&position<movie.duration){
+   // Preload the block but wait for the decoder to finish its seek, especially
+   // with 8K HEVC. Align the first WAV buffer to the actual movie clock.
+   if(Math.abs(film.currentTime-position)>.003)film.currentTime=position;
+   await film.play();
+   if(active!==ticket)return;
+   zero=ac.currentTime-film.currentTime;
+  }
+  pending.delete(j);
+  if(zero===null)zero=ac.currentTime+.035-position;
+  const start=zero+j*step,skip=Math.max(0,ac.currentTime-start);
+  if(skip>=b.duration)return;
+  const node=ac.createBufferSource();
+  node.buffer=b;node.connect(speakers.graph.split);nodes.set(j,node);
+  node.onended=()=>{node.disconnect();if(nodes.get(j)===node)nodes.delete(j)};
+  node.start(start+skip,skip);
+ }catch(e){if(active===ticket)fail(e)}
+}
+async function play(){
+ if(!source||playing)return;
+ if(position>=source.duration-.001)position=0;
+ const t=++ticket;
+ playing=true;draw();
+ try{
+  await speakers.resume();
+  if(ticket!==t)return;
+  if(movie&&source===movie){
+   if(Math.abs(film.currentTime-position)>.01)film.currentTime=position;
+   await film.play();return;
+  }
+  await schedule(Math.floor(position/step));
+  if(movie&&ticket===t)follow();
+ }catch(e){if(ticket===t)fail(e)}
+}
+function seek(t){
+ if(!source)return;
+ const resume=playing;
+ pause();position=Math.max(0,Math.min(source.duration,t));draw();
+ if(movie){film.currentTime=Math.min(position,movie.duration);draw()}
+ if(resume&&position<source.duration)play();
+}
+setInterval(()=>{
+ if(!playing||zero===null&&source!==movie)return;
+ const t=seconds();
+ if(t>=source.duration){pause();return}
+ if(source===movie){draw();return}
+ if(movie)follow();
+ const j=Math.floor(t/step);
+ schedule(j);if(t%step>step-2)schedule(j+1);
+ draw();
+},60);
+// Recognise the version-0, first-order, 4-channel ACN/SN3D SA3D box
+// written by Panorama360. Never interpret ordinary stereo as a sound field.
+async function ambixMovie(file){
+ const tag=[83,65,51,68,0,0,0,0,0,1,0,0,0,0,0,4,0,0,0,0,0,0,0,1,0,0,0,2,0,0,0,3];
+ let at=0;
+ for(let j=0;j<2048&&at+8<=file.size;j++){
+  const head=new DataView(await file.slice(at,at+16).arrayBuffer());
+  let bytes=head.getUint32(0);
+  if(bytes===1&&head.byteLength===16)bytes=Number(head.getBigUint64(8));
+  if(bytes<8||at+bytes>file.size)return false;
+  if(head.getUint32(4)===0x6d6f6f76){
+   for(let p=at;p<at+bytes;p+=1048576){
+    const b=new Uint8Array(await file.slice(p,Math.min(p+1048576+tag.length,at+bytes)).arrayBuffer());
+    for(let i=b.indexOf(tag[0]);i!==-1;i=b.indexOf(tag[0],i+1)){
+     if(tag.every((n,k)=>b[i+k]===n))return true;
+    }
+   }
+   return false;
+  }
+  at+=bytes;
+ }
+ return false;
+}
+function routeMovie(){
+ if(mediaSource)mediaSource.disconnect();
+ film.playbackRate=1;
+ const own=movie&&source===movie;
+ film.muted=!own;
+ if(own&&movie.spatial&&speakers.graph){
+  if(!mediaSource)mediaSource=speakers.ac.createMediaElementSource(film);
+  if(mediaSource.context!==speakers.ac){
+   $('msg').textContent='Аудиоустройство сменилось. Обновите страницу и откройте файл ещё раз.';
+   return;
+  }
+  film.volume=1;mediaSource.connect(speakers.graph.split);
+ }else if(own){
+  film.volume=+$('volume').value;
+  if(mediaSource)mediaSource.connect(mediaSource.context.destination);
+ }
+ speakers.sourceNotice=own&&!movie.spatial?'Для звукового поля нужен AmbiX. Можно добавить WAV.':'';
+ speakers.describe();
+}
+function follow(){
+ if(!movie||!wav||!film.readyState)return;
+ const t=seconds();
+ const drift=t-film.currentTime;
+ if(!film.seeking&&Math.abs(drift)>.18){
+  film.playbackRate=1;
+  film.currentTime=Math.min(t,movie.duration);
+ }else if(!film.seeking&&playing){
+  const rate=Math.abs(drift)<.024?1:1+Math.max(-.07,Math.min(.07,drift*.85));
+  if(Math.abs(film.playbackRate-rate)>.008)film.playbackRate=rate;
+ }
+ if(playing&&t<movie.duration&&film.paused)film.play().catch(()=>{});
+}
+function selectMedia(at=0){
+ source=wav||movie;playing=false;zero=null;
+ $('demo').hidden=!!source;
+ position=clampTime(at);
+ if(movie)film.currentTime=Math.min(position,movie.duration);
+ $('msg').textContent=movie&&wav&&Math.abs(movie.duration-wav.duration)>.25?'Длины файлов различаются. Воспроизведение идёт по времени WAV. Проверьте синхронизацию.':'';
+ $('name').textContent=wav?wav.file.name:movie?movie.file.name:'Перетащите видео или WAV сюда';
+ $('meta').textContent=wav?'AmbiX · 4 канала · '+wav.rate/1000+' кГц · '+(wav.format===3?'Float32':'PCM '+wav.bits+' бит')+(movie?' · звук из WAV':''):
+  movie?(movie.spatial?'AmbiX из MP4 · W, Y, Z, X':'Звук файла · AmbiX не обнаружен'):'4 канала · W, Y, Z, X · ACN/SN3D';
+ $('closeWav').hidden=!wav;
+ $('movieBar').hidden=viewport.box.hidden=!movie;
+ $('movieInfo').textContent=movie?movie.file.name+' · '+film.videoWidth+' × '+film.videoHeight:'';
+ $('progress').max=source?.duration||1;
+ for(const key of ['play','progress','back','ahead'])$(key).disabled=!source;
+ routeMovie();field.clear();draw();
+ if(movie){viewport.startDrawing();viewport.paint(true)}
+}
+function clampTime(t){return Math.max(0,Math.min(t,source?.duration||0))}
+function releaseMovie(){
+ pause();movie=null;film.onloadedmetadata=film.onended=film.onerror=null;
+ film.removeAttribute('src');film.load();
+ if(url)URL.revokeObjectURL(url);
+ url=null;viewport.box.hidden=true;
+}
+async function loadMovie(file){
+ if(!file)return;
+ const id=++videoTicket;
+ speakers.stopTest();
+ if(movie || wav?.file===testSignal || !wav){wav=null;loadTicket++}
+ releaseMovie();selectMedia();viewport.reset();
+ $('msg').textContent='Открываю видео…';
+ try{
+  const spatial=await ambixMovie(file);
+  if(id!==videoTicket)return;
+  await new Promise((ok,fail)=>{
+   film.onloadedmetadata=ok;
+   film.onerror=()=>fail(Error('Браузер не открыл видео. Проверьте поддержку кодека или выберите панораму H.264.'));
+   url=URL.createObjectURL(file);film.src=url;film.load();
+  });
+  if(id!==videoTicket)return;
+  if(!film.videoWidth||!Number.isFinite(film.duration))throw Error('Файл без пригодного для просмотра видео.');
+  movie={file,duration:film.duration,spatial};
+  film.onended=()=>{if(!wav)pause()};
+  film.onerror=()=>fail(Error('Не удалось декодировать видео. Проверьте поддержку HEVC в браузере.'));
+  selectMedia();
+  if(Math.abs(film.videoWidth/film.videoHeight-2)>.05){
+   viewport.mode(false);
+   $('msg').textContent='Кадр отличается от 2:1. Для вращения нужна эквидистантная панорамная развёртка 360°.';
+  }else viewport.mode(true);
+ }catch(e){if(id===videoTicket){releaseMovie();selectMedia();fail(e)}}
+}
+$('movieFile').onchange=e=>{loadMovie(e.target.files[0]);e.target.value=''};
+$('closeMovie').onclick=()=>{videoTicket++;releaseMovie();selectMedia(position)};
+$('closeWav').onclick=()=>{loadTicket++;pause();wav=null;selectMedia(position)};
+async function loadWav(file){
+ if(!file)return;
+ const id=++loadTicket;
+ pause();speakers.stopTest();
+ $('msg').textContent='Чтение заголовка…';
+ try{
+  const s=await parse(file);if(id!==loadTicket)return;
+  wav=s;selectMedia(movie?position:0);
+ }catch(e){if(id===loadTicket)fail(e)}
+}
+$('wav').onchange=e=>{loadWav(e.target.files[0]);e.target.value=''};
+// Local, low-level noise bursts encoded as first-order AmbiX. No media or
+// microphone access. Take the normal WAV path, including the user's decoder.
+let testSignal=null;
+function testDirection(){
+ if(source)return;
+ const rate=48000, count=10*rate, pcm=new DataView(new ArrayBuffer(44+count*8));
+ function textAt(i,t){for(const c of t)pcm.setUint8(i++,c.charCodeAt(0))}
+ textAt(0,'RIFF');pcm.setUint32(4,count*8+36,true);textAt(8,'WAVEfmt ');
+ pcm.setUint32(16,16,true);pcm.setUint16(20,1,true);pcm.setUint16(22,4,true);
+ pcm.setUint32(24,rate,true);pcm.setUint32(28,rate*8,true);
+ pcm.setUint16(32,8,true);pcm.setUint16(34,16,true);
+ textAt(36,'data');pcm.setUint32(40,count*8,true);
+ const directions=[[0,0,1],[1,0,0],[0,0,-1],[-1,0,0],[0,1,0]];
+ let sample=0,seed=65;
+ for(let i=0;i<count;i++){
+  const t=i/rate%2, v=directions[Math.floor(i/(rate*2))];
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+  sample=.78*sample+.22*(seed/2147483648-1);
+  const x=sample*7100*Math.max(0,Math.min(1,t*12,(1.8-t)*12));
+  const k=44+8*i;
+  pcm.setInt16(k,x,true);
+  for(let j=0;j<3;j++)pcm.setInt16(k+2+j*2,x*v[j],true);
+ }
+ testSignal=new File([pcm.buffer],'Тестовый шум · спереди → слева → сзади → справа → сверху',{type:'audio/wav'});
+ loadWav(testSignal);
+}
+$('demo').onclick=testDirection;
+window.addEventListener('hashchange',()=>{if(location.hash==='#test')testDirection()});
+if(location.hash==='#test')testDirection();
+$('play').onclick=()=>playing?pause():play();
+$('back').onclick=()=>seek(seconds()-5);$('ahead').onclick=()=>seek(seconds()+5);
+$('progress').oninput=e=>seek(+e.target.value);
+document.ondragover=e=>{e.preventDefault();$('track').classList.add('hover')};
+document.ondragleave=()=>$('track').classList.remove('hover');
+document.ondrop=async e=>{
+ e.preventDefault();$('track').classList.remove('hover');
+ const files=Array.from(e.dataTransfer.files);
+ const video=files.find(f=>/\.(mp4|mov|webm)$/i.test(f.name)),audio=files.find(f=>/\.(wav|bwf|rf64)$/i.test(f.name));
+ if(video)await loadMovie(video);
+ if(audio)await loadWav(audio);
+ if(!audio&&!video)$('msg').textContent='Выберите MP4, MOV, WebM или WAV.';
+};
+document.onkeydown=e=>{
+ if(e.target.matches('button,input,summary,select')||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.code==='Space'){e.preventDefault();$('play').click()}
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();seek(seconds()+(e.key==='ArrowRight'?5:-5))}
+};
+</script></body></html>

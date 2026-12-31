@@ -1,0 +1,137 @@
+<!doctype html><html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panorama360 · Отчёт</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:32px 18px 70px;background:#f2f5f4;max-width:1070px;color:#183636;font:15px/1.5 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+h1{font-size:clamp(20px,3vw,30px);margin:7px 0 12px;overflow-wrap:anywhere;letter-spacing:-.7px}h2{font-size:18px;margin:0 0 14px}small,#hint{color:#5d7373}strong{color:#087364}header,section{margin-bottom:18px}
+section{padding:21px 23px;border:1px solid #dbe5e2;border-radius:14px;background:white}button,.link,select{font:inherit;background:white;color:#1c5050;border-radius:8px;border:1px solid #cededb;padding:7px 14px;cursor:pointer;text-decoration:none}
+button.active,.main{background:#087367;color:white;border:1px solid #087367}button:disabled{opacity:.42;cursor:default}
+.row,.stats{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.wide{justify-content:space-between}.stats{gap:15px;margin-top:8px}.stats span{flex:1;min-width:120px}.stats b{font-size:23px;display:block}
+#timeline{width:100%;height:174px;cursor:crosshair;margin:14px 0 4px;display:block}#events{overflow:auto;max-height:154px;display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+#events button{font:13px Consolas,monospace}p{margin:10px 0;color:#516967}#errors{color:#a4412d;font-weight:600}a{color:#066d66}#now{font:600 19px Consolas,monospace}
+#info{overflow-wrap:anywhere}#info p{border-bottom:1px solid #edf2f2;padding-bottom:8px}#legend{margin-top:12px}#legend button{font-size:13px;border-left:5px solid}#cursor{min-height:23px}
+@media(max-width:600px){section{padding:13px}body{padding:16px 9px}button,.link{padding:6px 9px}.stats b{font-size:19px}}
+</style></head>
+<body><header><div class="row wide"><strong>PANORAMA 360°</strong><small id="ver"></small></div><h1 id="file"></h1>
+<div class="row"><a class="link main" href="Panorama.mp4">Открыть MP4 360° ↗</a><a class="link" href="AmbiX.wav">Мастер AmbiX ↗</a><a class="link" href="data/take.audio.json">Измерения</a><a class="link" href="data/container.json">Проверка MP4</a></div>
+<p id="errors"></p></header>
+<div id="preview" style="max-width:860px;margin:0 auto 16px"><div><video id="film" playsinline muted preload="auto"></video></div></div>
+<p id="movieError" hidden>Браузер не открыл видео HEVC. Прослушивание и сравнение дорожек доступны ниже.</p>
+<section><div class="row wide"><h2>Сравнение звука</h2><small>Настройки прослушивания не меняют экспорт</small></div>
+<div class="row wide"><div class="row"><button id="play" class="main">▶ Пуск</button><span id="now"></span><small id="len"></small></div>
+<div class="row" id="source"><button data-s="mix">Результат</button><button data-s="zoom">Рекордер</button><button data-s="camera">Камера</button></div></div>
+<div id="speakers" style="margin-top:12px"></div>
+<canvas id="timeline" tabindex="0" role="slider" aria-label="Время воспроизведения" aria-valuemin="0"></canvas>
+<div class="row wide"><small id="cursor">Нажмите на шкалу для прослушивания. Стрелки перемещают на 5 с.</small>
+<select id="scale" aria-label="Масштаб"><option value="0">Вся запись</option><option value="60">Минута</option><option value="10">10 секунд</option></select></div>
+<div class="row" id="legend"></div><p id="hint"></p><div id="events"></div></section>
+<section><h2>Обработка записи</h2><div class="stats" id="summary"></div><div id="info"></div>
+<small>Точки на верхней линии отмечают ключи направления Studio. На участках без подтверждённого совпадения звучит камера. При отдельном прослушивании Zoom на этих участках тишина. Время дано от начала выходного файла.</small></section>
+<!--AUDIO_PLAYER-->
+<script>
+const {job:j,a}=/*PAYLOAD*/;
+const $=i=>document.getElementById(i),pad=x=>String(x).padStart(2,'0'),f=(x,n=2)=>Number(x).toFixed(n).replace('.',',');
+function time(x){let t=Math.floor(Math.max(x,0)*10);return (t>=36000?Math.floor(t/36000)+':':'')+pad(Math.floor(t/600)%60)+':'+pad(Math.floor(t/10)%60)+'.'+t%10}
+let audio,position=0,lo=0,hi=a.duration,kind='',chosen='mix';
+window.atlasStreams=a.spatial;
+let request=0,priming=false;
+function pause(){request++;priming=false;audio?.pause();movie.pause();ambi.clear();draw()}
+const speakers=new AtlasOutput({host:$('speakers'),previewStereo:true,pause,change:()=>{
+ const active=priming||!audio.paused;
+ pause();ambi.bind(audio,'take-'+chosen);
+ if(active)play();
+}});
+const ambi=new AtlasStream(speakers,()=>{$('cursor').textContent='Не удалось открыть audio/ambi. Продолжаю в стерео.'});
+const field=new AtlasField(speakers,{row:$('speakers'),playing:()=>ambi.active&&!audio.paused,
+ aim:(u,v)=>speakers.set(u,v,1),scale:()=>1/(ambi.track?.scalar||1)});
+const movie=$('film');
+const viewport=new PanoView({video:movie,screen:movie.parentElement,output:speakers,aim:field.aim,
+ linked:true,wide:true,toggle:()=>$('play').click(),seek:t=>go(t,!audio.paused),state:()=>[audio?.currentTime??position,a.duration,!audio.paused]});
+function syncMovie(force=false){
+ if(!audio||!movie.readyState||movie.error)return;
+ const t=force?position:audio.currentTime,drift=t-movie.currentTime;
+ if(force||(!movie.seeking&&Math.abs(drift)>.18)){movie.playbackRate=1;movie.currentTime=t}
+ else if(!movie.seeking)movie.playbackRate=Math.abs(drift)<.025?1:1+Math.max(-.07,Math.min(.07,drift*.8));
+ if(audio.paused||audio.seeking||priming){movie.pause();return}
+ if(movie.paused&&!movie.ended)movie.play().catch(()=>{});
+}
+movie.onloadedmetadata=()=>syncMovie(true);
+movie.onerror=()=>{$('movieError').hidden=false;viewport.box.hidden=true;viewport.show(false)};
+movie.src='Panorama.mp4';
+const labels={filter:'Фильтр',low:'Подмес НЧ',swap:'Подмена',camera:'Камера'},colors=['#bc8b1d','#9372bd','#d64c32','#3582b4'];
+$('file').textContent=j.video.split(/[\\/]/).pop();$('errors').textContent=j.warnings.join(' · ');
+$('ver').textContent=(j.test?'Проба с '+time(j.start/j.fps):'Полный экспорт')+' · '+j.size.join(' × ')+' · HEVC · '+j.method;
+$('len').textContent='/ '+time(a.duration);
+function note(t){let p=document.createElement('p');p.textContent=t;$('info').append(p)}
+for(let [n,v] of [['Покрытие Zoom',f(a.coverage,1)+' %'],['Ключи Studio',j.keys.length],['Пик AAC',f(a.aacPeak,1)+' дБTP'],['Разница A/V',f(j.mux.delta*1000,2)+' мс']]){
+ let el=document.createElement('span'),b=document.createElement('b');el.textContent=n;b.textContent=v;el.append(b);$('summary').append(el)
+}
+note('Панорама · '+j.video);
+for(let z of j.raw)note('Оригинал · '+z);
+if(j.project)note('Проект Studio · '+j.project);
+for(let z of a.sources)note('Рекордер · '+z.path+(z.bwf?' · BWF '+z.bwf:'')+(z.camera_time?' · камера '+z.camera_time+' UTC':'')+(z.diff==null?' · разница времени неизвестна':' · BWF минус UTC камеры '+(z.diff>=0?'+':'−')+time(Math.abs(z.diff)).split('.')[0]+' ('+z.diff+' с)')+(z.skip?' · маркер исключён до '+f(z.skip/48000,3)+' с':''));
+for(let s of a.segments){
+ let r=a.sources.find(x=>x.name===s.rec);
+ let t=(s.b+s.z.offset+s.z.rate*s.b/48000+s.z.sourceFirst)/48000;
+ let off=t-s.b/48000-j.start/j.fps;
+ note(time(s.b/48000)+' – '+time(s.e/48000)+' · '+r.label+' с '+time(t)+' · по звуку WAV минус MP4 '+(off>=0?'+':'')+f(off,3)+' с · '+s.z.windows+' совпавших окон · 95 % ошибок в пределах '+f(s.z.p95ms,3)+' мс · дрейф '+f(s.z.rate*1.25,3)+' мс/мин · '+(s.skipped?'оставлена камера':s.mode==='SO3'?'поворот в трёх осях · поправка крепления '+f(s.mount,1)+'°':'оценка азимута'))
+}
+note('Профиль камеры · '+(a.profile[0]==='take'?'по парной записи':a.profile[0])+'. Каналы W, Y, Z, X · ACN/SN3D · 48 кГц.');
+if(Number.isFinite(a.residualDeg))note('Среднее остаточное расхождение азимута после поворота · '+f(a.residualDeg,2)+'°');
+note('Обработка помех · '+({auto:'фильтр и подмена',filter:'только фильтр',off:'выключена'})[j.repair]+'. Средний битрейт HEVC '+f(j.mux.bitrate/1e6,1)+' Мбит/с · AAC '+f(j.mux.aac/1000,0)+' кбит/с.');
+note(j.seam?'Коррекция яркости в полосах по 16 пикселей с каждого края развёртки выполнена перед поворотом.':'Коррекция краёв выключена.');
+let c=$('timeline'),g=c.getContext('2d');
+function bounds(){let width=Math.min(+$('scale').value||a.duration,a.duration);lo=Math.max(0,Math.min(position-width/2,a.duration-width));hi=lo+width}
+function draw(){
+ let w=c.clientWidth,r=window.devicePixelRatio||1,W=Math.max(20,w-100),X=t=>94+(t-lo)*W/(hi-lo);
+ c.width=w*r;c.height=174*r;g.scale(r,r);g.font='12px Segoe UI';g.fillStyle='#576e6d';g.fillText('Уровень',0,33);
+ for(let i=0;i<5;i++){g.fillStyle='#eef4f3';g.fillRect(94,i?49+20*i:2,W,i?14:57)}
+ g.fillStyle='#19766d';let env=a.envelope;
+ for(let x=0;x<W;x+=2){let i=Math.min(env.length-1,Math.floor(env.length*(lo+x/W*(hi-lo))/a.duration)),h=Math.max(1,env[i]*.26);g.fillRect(94+x,30-h,1.45,h*2)}
+ for(let [t] of j.keys){let x=X((t-j.start)/j.fps);if(x>=94&&x<w)g.fillRect(x,58,2,7)}
+ Object.keys(labels).forEach((q,i)=>{
+  g.fillStyle='#586d6a';g.fillText(labels[q],0,81+20*i);g.fillStyle=colors[i];
+  for(let [u,v] of a.events[q])if(v>lo&&u<hi){let x=X(Math.max(u,lo));g.fillRect(x,69+20*i,Math.max(1.7,X(Math.min(v,hi))-x),14)}
+ });
+ g.fillStyle='#142f31';g.fillRect(X(position),0,1.8,146);g.fillText(time(lo),94,166);g.textAlign='right';g.fillText(time(hi),w-3,166);
+ $('now').textContent=time(position);$('play').textContent=audio&&!audio.paused?'Ⅱ Пауза':'▶ Пуск';
+ c.setAttribute('aria-valuenow',position.toFixed(2));c.setAttribute('aria-valuemax',a.duration);
+}
+async function play(){
+ const ticket=++request;
+ speakers.stopTest();
+ if(ambi.active){
+  priming=true;await ambi.prime(position);
+  if(request!==ticket)return;
+  priming=false;
+ }
+ try{await audio.play();if(request===ticket){ambi.sync();syncMovie()}}
+ catch{if(request===ticket)$('cursor').textContent='Для прослушивания откройте отчёт в Chrome или Edge.'}
+}
+function go(t,start=true){position=Math.max(0,Math.min(a.duration-.003,t));audio.currentTime=position;syncMovie(true);if(position<lo||position>hi)bounds();if(start)play();draw()}
+function source(s){
+ let active=priming||audio&&!audio.paused;
+ if(audio){position=audio.currentTime;audio.ontimeupdate=audio.onpause=audio.onplay=audio.onseeking=audio.onseeked=audio.onwaiting=audio.onplaying=null;pause()}
+ chosen=s;audio=new Audio('audio/take-'+s+'.m4a');audio.currentTime=position;
+ ambi.bind(audio,'take-'+s);field.clear();
+ audio.onseeking=audio.onwaiting=()=>{ambi.clear();movie.pause()};
+ audio.onplaying=audio.onseeked=()=>{ambi.sync();syncMovie()};
+ for(let b of $('source').children){b.classList.toggle('active',b.dataset.s===s);b.disabled=b.dataset.s==='zoom'&&!j.zoom}
+ audio.ontimeupdate=()=>{if(!audio.seeking){position=Math.min(a.duration,audio.currentTime);if(position>hi)bounds();ambi.sync();syncMovie();draw()}};
+ audio.onpause=()=>{ambi.clear();movie.pause();draw()};audio.onplay=draw;if(active)play();draw()
+}
+function legend(q){
+ kind=q;$('legend').replaceChildren();$('events').replaceChildren();
+ Object.keys(labels).forEach((t,i)=>{
+  let b=document.createElement('button');b.textContent=labels[t]+' · '+f(a.seconds[t])+' с';b.disabled=!a.events[t].length;b.style.borderColor=colors[i];b.classList.toggle('active',q===t);b.onclick=()=>legend(t);$('legend').append(b)
+ });
+ $('hint').textContent=q?({filter:'Локальное ослабление низких частот.',low:'Низкие частоты частично взяты с камеры.',swap:'Плавная замена звука во всём диапазоне.',camera:'Использована только камера.'})[q]+' Пуск за секунду до события.':'Коррекция не потребовалась.';
+ for(let [u,v] of a.events[q]||[]){let b=document.createElement('button');b.textContent=time(u)+' – '+time(v);b.onclick=()=>{go(u-1);bounds();draw()};$('events').append(b)}
+}
+function at(e){return lo+Math.max(0,Math.min(1,(e.offsetX-94)/(c.clientWidth-100)))*(hi-lo)}
+c.onclick=e=>go(at(e));c.onpointermove=e=>$('cursor').textContent=time(at(e));
+$('scale').onchange=()=>{bounds();draw()};$('play').onclick=()=>audio.paused&&!priming?play():pause();
+$('source').onclick=e=>{if(e.target.dataset.s)source(e.target.dataset.s)};
+c.onkeydown=e=>{if(e.key.startsWith('Arrow')){e.preventDefault();go(position+(e.key==='ArrowRight'?5:-5),false)}};
+window.onresize=draw;source('mix');legend(['swap','low','filter','camera'].find(q=>a.events[q].length));
+</script></body></html>

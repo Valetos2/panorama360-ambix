@@ -1,0 +1,28 @@
+/* Fits the two existing players, including file:// pages and narrow windows. */
+#speakers,.listening,#speakers label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#speakers{min-width:0;font:12px/1.45 "Segoe UI",sans-serif;color:var(--sub,var(--muted));font-variant-numeric:tabular-nums}
+#speakers label{gap:6px;flex-wrap:nowrap;font-weight:600;color:var(--ink,var(--text))}
+#speakerMode,#speakerTest{
+ appearance:auto;cursor:pointer;min-height:30px;width:auto;padding:4px 8px;
+ border:1px solid var(--border,#415151);background:var(--card,#fff);border-radius:7px;
+ font:inherit;line-height:1.35;color:var(--teal,var(--a));white-space:nowrap;
+}
+#speakerTest{font-weight:500}
+#speakerTest:hover:enabled{background:var(--light,#223d36)}
+#speakerMode:focus-visible,#speakerTest:focus-visible{outline:2px solid var(--teal,var(--a));outline-offset:2px}
+#speakers[data-channels="6"] #speakerInfo,#speakers[data-mode="binaural"] #speakerInfo{color:var(--teal,var(--a));font-weight:600}
+#speakerInfo{overflow-wrap:anywhere}
+#speakerHelp{background:none;border:0;color:var(--teal,var(--a));padding:4px 0;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#speakerHint{flex-basis:100%;max-width:65ch;line-height:1.55;padding:2px 0 6px}
+#speakers [hidden]{display:none}
+#scale{margin-left:auto}
+.listening{margin:0 18px 6px;justify-content:space-between}
+.listening #range{margin:0;gap:3px;flex:0 1 auto;flex-wrap:wrap}
+.listening #timeWindow{margin-right:7px}
+@media(max-width:620px){
+ .listening{margin:0 10px 6px}
+ .listening #range{width:100%}
+ .listening #timeWindow{margin-right:auto}
+ #speakers{row-gap:5px}
+ #speakerMode,#speakerTest{padding:4px 6px}
+}

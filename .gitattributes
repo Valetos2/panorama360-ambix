@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.png binary
+*.ico binary
+*.cu linguist-language=CUDA
+player/omnitone-foa.js linguist-vendored

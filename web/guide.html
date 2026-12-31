@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panorama360 · Руководство по обработке видео 360° и звука AmbiX</title>
+<meta name="description" content="Настройка Panorama360, пространственная запись, синхронизация, повороты, экспорт и прослушивание.">
+<style>
+*{box-sizing:border-box}body{background:#f4f6f2;color:#182a2d;font:17px/1.65 "Segoe UI",Arial,sans-serif;margin:0}header{background:#0b2228;color:white}
+nav,main{max-width:875px;padding:24px clamp(18px,5vw,56px);margin:auto}nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}a{color:#096858;text-underline-offset:4px}nav a{color:#9de4d1}nav b{font-size:21px;letter-spacing:-.7px}
+h1,h2{line-height:1.15;letter-spacing:-.03em}h1{font-size:clamp(29px,4vw,48px);margin:.6em 0}h2{border-top:1px solid #c2d3cc;margin:2em 0 1em;padding-top:1em;font-size:clamp(24px,3vw,32px);scroll-margin-top:12px}
+p,li{overflow-wrap:anywhere}li{margin:0 0 1em;padding-left:.3em}li::marker{font-weight:bold;color:#086c5b}ol,ul{padding-left:1.3em}aside{background:#e2eee8;border-left:3px solid #168a75;padding:16px 21px;margin:1.6em 0}aside a{margin-right:1em;display:inline-block}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0d252d;color:#ccf6e8;border-radius:12px;padding:18px;font-size:.88em}footer{margin-top:42px;border-top:1px solid #becec7;padding:20px 0 40px;font-size:15px}
+@media print{body{font-size:11pt;background:white}nav,aside,footer{display:none}h2,h1{break-after:avoid}pre{color:black;background:#eee}}
+</style></head>
+<body><header><nav><b>Panorama360</b><a href="AmbiX.html">Открыть плеер ↗</a></nav></header>
+<main><aside id="toc" hidden></aside><!--GUIDE-->
+<footer><a href="#top">Наверх ↑</a>　<a href="https://valet2.com/panorama/">Сайт проекта</a>　<a href="https://github.com/Valetos2/panorama360-ambix">GitHub</a></footer>
+</main><script>
+const toc=document.getElementById('toc');
+document.querySelectorAll('h2').forEach((el,i)=>{
+ const link=document.createElement('a');el.id='part-'+(i+1);link.href='#'+el.id;link.textContent=el.textContent;toc.append(link);
+});
+document.querySelector('h1').after(toc);toc.hidden=false;
+</script></body></html>
